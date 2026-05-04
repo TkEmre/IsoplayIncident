@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ISO Incident — Test Manager Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#f5f0eb; --bg2:#ede7df;
+  --surface:#ffffff; --surface2:#faf7f4;
+  --border:#e0d8cf; --border2:#cfc5ba;
+  --ink:#2c2420; --ink2:#6b5e56; --ink3:#a89990;
+  --sage:#5a7a6a; --sage-bg:#eaf1ed; --sage-bdr:#b8d0c4;
+  --amber:#b07a2a; --amber-bg:#fdf3e3; --amber-bdr:#e8c98a;
+  --rose:#b05060; --rose-bg:#fdf0f2; --rose-bdr:#e8b0ba;
+  --sky:#4a7ca8; --sky-bg:#eaf2f8; --sky-bdr:#aac8e0;
+  --plum:#7a5a8a; --plum-bg:#f2eef8; --plum-bdr:#c8b4d8;
+  --gold:#a07830; --gold-bg:#fdf6e3; --gold-bdr:#dfc870;
+  --shadow-sm:0 1px 3px rgba(44,36,32,.08),0 1px 2px rgba(44,36,32,.04);
+  --shadow-md:0 4px 16px rgba(44,36,32,.1),0 2px 4px rgba(44,36,32,.05);
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;}
+#root{width:100vw;height:100vh;display:flex;flex-direction:column;}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;box-shadow:var(--shadow-sm);}
+.logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--ink);}
+.logo em{color:var(--sage);font-style:italic;}
+.hud-right{display:flex;gap:12px;align-items:center;}
+.stat-pill{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink2);}
+.stat-pill .val{color:var(--ink);font-size:13px;font-weight:500;}
+.hp-wrap{display:flex;align-items:center;gap:7px;}
+.hp-track{width:80px;height:5px;background:var(--bg2);border-radius:3px;overflow:hidden;border:1px solid var(--border);}
+.hp-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--sage),#7aaf90);transition:width .4s ease,background .4s;}
+.hp-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--sage);min-width:26px;}
+.progress-dots{display:flex;gap:5px;align-items:center;}
+.p-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);transition:background .25s,transform .2s;}
+.p-dot.active{background:var(--sage);transform:scale(1.25);}
+.p-dot.ok{background:var(--sage);}
+.p-dot.fail{background:var(--rose);}
+
+main{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.screen.active{display:flex;}
+
+/* INTRO */
+#intro{background:var(--bg);}
+.intro-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 36px;max-width:560px;width:100%;box-shadow:var(--shadow-md);}
+.intro-eyebrow{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.intro-title{font-family:'DM Serif Display',serif;font-size:32px;color:var(--ink);line-height:1.15;margin-bottom:6px;}
+.intro-title em{color:var(--sage);font-style:italic;}
+.intro-desc{font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border);}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;}
+.mode-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;gap:8px;align-items:flex-start;}
+.mc-icon{font-size:18px;flex-shrink:0;}
+.mc-name{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:1px;}
+.mc-desc{font-size:11px;color:var(--ink3);line-height:1.35;}
+.start-btn{width:100%;padding:13px;border-radius:10px;background:var(--sage);border:none;color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(90,122,106,.3);transition:background .18s,transform .1s,box-shadow .18s;}
+.start-btn:hover{background:#4a6a5a;transform:translateY(-1px);box-shadow:0 4px 12px rgba(90,122,106,.4);}
+.start-btn:active{transform:none;}
+
+/* GAME */
+#game{padding:0;justify-content:flex-start;}
+.game-inner{width:100%;height:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;padding:14px 20px 8px;}
+
+.stage-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-shrink:0;flex-wrap:wrap;}
+.stage-counter{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2px 10px;}
+.stage-title{font-family:'DM Serif Display',serif;font-size:16px;color:var(--ink);flex:1;}
+.type-badge{font-size:10px;font-weight:500;padding:2px 10px;border-radius:20px;white-space:nowrap;}
+.badge-scenario{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bdr);}
+.badge-match{background:var(--sky-bg);color:var(--sky);border:1px solid var(--sky-bdr);}
+.badge-fill{background:var(--plum-bg);color:var(--plum);border:1px solid var(--plum-bdr);}
+.badge-sort{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-bdr);}
+
+.q-area{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px;padding-bottom:4px;}
+.q-area::-webkit-scrollbar{width:3px;}
+.q-area::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* Incident box */
+.incident-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;border-left:3px solid var(--amber);box-shadow:var(--shadow-sm);}
+.incident-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px;}
+.incident-text{font-size:13px;line-height:1.65;color:var(--ink);}
+.incident-text b{color:var(--sage);font-weight:600;}
+.iso-ref{display:inline-flex;align-items:center;gap:4px;margin-top:9px;font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2px 9px;}
+
+/* SCENARIO */
+.choices{display:flex;flex-direction:column;gap:7px;}
+.choice-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:11px 14px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);line-height:1.5;transition:border-color .14s,background .14s,box-shadow .14s;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow-sm);}
+.choice-btn:hover:not(.disabled){border-color:var(--sage);background:var(--sage-bg);}
+.choice-key{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;background:var(--bg2);border:1px solid var(--border);border-radius:5px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--ink3);margin-top:1px;}
+.choice-btn.correct{border-color:var(--sage);background:var(--sage-bg);}
+.choice-btn.correct .choice-key{background:var(--sage);border-color:var(--sage);color:#fff;}
+.choice-btn.wrong{border-color:var(--rose);background:var(--rose-bg);}
+.choice-btn.wrong .choice-key{background:var(--rose);border-color:var(--rose);color:#fff;}
+.choice-btn.disabled{cursor:not-allowed;opacity:.6;}
+
+/* MATCH */
+.match-area{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.match-col-head{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;padding-left:2px;}
+.match-item{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:9px 13px;margin-bottom:6px;cursor:pointer;font-size:12px;color:var(--ink);line-height:1.4;transition:border-color .13s,background .13s;box-shadow:var(--shadow-sm);}
+.match-item:hover:not(.matched-ok):not(.disabled){border-color:var(--sky);background:var(--sky-bg);}
+.match-item.selected{border-color:var(--sky);background:var(--sky-bg);box-shadow:0 0 0 3px rgba(74,124,168,.12);}
+.match-item.matched-ok{border-color:var(--sage);background:var(--sage-bg);cursor:default;color:var(--sage);}
+.match-item.matched-fail{border-color:var(--rose);background:var(--rose-bg);}
+.match-item.disabled{cursor:not-allowed;}
+
+/* FILL */
+.word-bank{display:flex;flex-wrap:wrap;gap:7px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);}
+.wb-label{font-size:9px;font-family:'DM Mono',monospace;color:var(--ink3);letter-spacing:1px;text-transform:uppercase;width:100%;margin-bottom:3px;}
+.word-chip{background:var(--surface);border:1.5px solid var(--plum-bdr);border-radius:20px;padding:4px 12px;font-size:11px;cursor:pointer;font-family:'DM Mono',monospace;color:var(--plum);transition:border-color .13s,background .13s;box-shadow:var(--shadow-sm);}
+.word-chip:hover:not(.used):not(.disabled){border-color:var(--plum);background:var(--plum-bg);}
+.word-chip.used{opacity:.3;cursor:not-allowed;text-decoration:line-through;}
+.word-chip.disabled{cursor:not-allowed;}
+.fill-sentence{font-size:13px;line-height:2.3;color:var(--ink);margin-bottom:4px;}
+.blank-input{display:inline-block;min-width:130px;border:none;border-bottom:2px solid var(--plum);background:transparent;color:var(--plum);font-family:'DM Sans',sans-serif;font-size:13px;text-align:center;outline:none;padding:0 4px;cursor:pointer;transition:border-color .15s;}
+.blank-input.active-blank{border-color:var(--amber);border-bottom-width:2.5px;}
+.blank-input.correct{border-color:var(--sage)!important;color:var(--sage);}
+.blank-input.wrong{border-color:var(--rose)!important;color:var(--rose);}
+
+/* SORT */
+.sort-pool{display:flex;flex-wrap:wrap;gap:7px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);}
+.sort-chip{background:var(--surface);border:1.5px solid var(--gold-bdr);border-radius:7px;padding:7px 12px;font-size:12px;cursor:pointer;color:var(--ink);transition:border-color .13s,transform .1s,background .13s;box-shadow:var(--shadow-sm);}
+.sort-chip:hover:not(.placed):not(.disabled){border-color:var(--gold);background:var(--gold-bg);transform:translateY(-2px);}
+.sort-chip.placed{opacity:.28;cursor:not-allowed;background:var(--bg2);}
+.sort-chip.disabled{cursor:not-allowed;}
+.sort-slots{display:flex;flex-direction:column;gap:6px;}
+.sort-slot{background:var(--surface);border:1.5px dashed var(--border2);border-radius:7px;padding:9px 14px;font-size:12px;min-height:40px;display:flex;align-items:center;gap:9px;transition:border-color .13s;}
+.sort-slot.filled{border-style:solid;border-color:var(--border2);}
+.sort-slot.correct-slot{border-color:var(--sage)!important;background:var(--sage-bg);}
+.sort-slot.wrong-slot{border-color:var(--rose)!important;background:var(--rose-bg);}
+.slot-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);min-width:16px;}
+.slot-content{font-size:12px;color:var(--ink3);font-style:italic;}
+.slot-content.filled-text{color:var(--ink);font-style:normal;}
+
+/* FEEDBACK */
+.feedback-box{border-radius:var(--r);padding:14px 18px;display:none;font-size:12px;line-height:1.65;box-shadow:var(--shadow-sm);}
+.feedback-box.show{display:block;animation:fadeUp .22s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.feedback-box.ok{background:var(--sage-bg);border:1.5px solid var(--sage-bdr);}
+.feedback-box.fail{background:var(--rose-bg);border:1.5px solid var(--rose-bdr);}
+.fb-header{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.fb-icon{font-size:16px;}
+.fb-title{font-size:13px;font-weight:600;}
+.ok .fb-title{color:var(--sage);}
+.fail .fb-title{color:var(--rose);}
+.fb-body{color:var(--ink2);font-size:12px;line-height:1.6;}
+.fb-body b{color:var(--ink);font-weight:600;}
+.fb-iso-tag{display:inline-flex;align-items:center;gap:4px;margin-top:9px;font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2px 9px;}
+
+/* BUTTONS */
+.next-btn{width:100%;padding:11px;border-radius:10px;margin-top:8px;flex-shrink:0;background:var(--sage);border:none;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(90,122,106,.25);transition:background .18s,transform .1s;display:none;}
+.next-btn.show{display:block;}
+.next-btn:hover{background:#4a6a5a;transform:translateY(-1px);}
+.next-btn:active{transform:none;}
+.submit-btn{padding:9px 22px;border-radius:7px;margin-top:7px;flex-shrink:0;background:var(--surface);border:1.5px solid var(--border2);color:var(--ink2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:border-color .14s,color .14s,background .14s;}
+.submit-btn:hover:not(:disabled){border-color:var(--sage);color:var(--sage);background:var(--sage-bg);}
+.submit-btn:disabled{opacity:.32;cursor:not-allowed;}
+
+/* RESULTS */
+#results{background:var(--bg);}
+.results-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px 40px;max-width:480px;width:100%;text-align:center;box-shadow:var(--shadow-md);}
+.res-grade{font-family:'DM Serif Display',serif;font-size:76px;line-height:1;margin-bottom:2px;}
+.grade-S{color:var(--gold);}
+.grade-A{color:var(--sage);}
+.grade-B{color:var(--sky);}
+.grade-C{color:var(--amber);}
+.grade-F{color:var(--rose);}
+.res-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);margin-bottom:3px;}
+.res-sub{font-size:12px;color:var(--ink3);margin-bottom:22px;}
+.breakdown{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:18px;}
+.bk{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px 6px;}
+.bk-val{display:block;font-family:'DM Mono',monospace;font-size:24px;font-weight:500;margin-bottom:2px;}
+.bk-label{font-size:9px;color:var(--ink3);letter-spacing:.5px;text-transform:uppercase;}
+.res-learning{background:var(--sage-bg);border:1px solid var(--sage-bdr);border-radius:9px;padding:14px;font-size:12px;color:var(--ink2);line-height:1.7;text-align:left;margin-bottom:22px;}
+.res-learning b{color:var(--sage);}
+.retry-btn{padding:12px 36px;border-radius:10px;background:var(--sage);border:none;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(90,122,106,.3);transition:all .18s;}
+.retry-btn:hover{background:#4a6a5a;transform:translateY(-1px);}
+
+/* Flashes (animations kept) */
+@keyframes flashOk{0%,100%{}50%{background:#d4edda}}
+@keyframes flashFail{0%,100%{}50%{background:#fde0e4}}
+.flash-ok{animation:flashOk .4s ease;}
+.flash-fail{animation:flashFail .4s ease;}
+</style>
+</head>
+<body>
+<div id="root">
+  <header>
+    <div class="logo">ISO <em>Incident</em></div>
+    <div class="hud-right">
+      <div class="stat-pill">Score <span class="val" id="hud-score">0</span></div>
+      <div class="stat-pill">Q <span class="val" id="hud-q">1/10</span></div>
+      <div class="hp-wrap">
+        <div class="hp-track"><div class="hp-fill" id="hp-fill" style="width:100%"></div></div>
+        <span class="hp-num" id="hp-num">100</span>
+      </div>
+      <div class="progress-dots" id="prog-dots"></div>
+    </div>
+  </header>
+  <main>
+    <div id="intro" class="screen active">
+      <div class="intro-card">
+        <div class="intro-eyebrow">ISO/IEC 29119-1 · Educational Game</div>
+        <div class="intro-title">ISO <em>Incident</em></div>
+        <div class="intro-desc">
+          You are the <strong>Test Manager</strong>. Real incidents are happening — apply your ISO knowledge to resolve them correctly.<br/><br/>
+          10 incidents across 4 challenge types. Wrong answers cost HP. Every answer teaches.
+        </div>
+        <div class="mode-grid">
+          <div class="mode-card"><div class="mc-icon">⚡</div><div><div class="mc-name">Scenario</div><div class="mc-desc">Real project crisis. Choose the ISO-correct action.</div></div></div>
+          <div class="mode-card"><div class="mc-icon">🔗</div><div><div class="mc-name">Match</div><div class="mc-desc">Connect ISO concepts to their definitions.</div></div></div>
+          <div class="mode-card"><div class="mc-icon">✏️</div><div><div class="mc-name">Fill Blank</div><div class="mc-desc">Complete the ISO sentence correctly.</div></div></div>
+          <div class="mode-card"><div class="mc-icon">📶</div><div><div class="mc-name">Order</div><div class="mc-desc">Sort items into the correct hierarchy.</div></div></div>
+        </div>
+        <button class="start-btn" onclick="startGame()">Start Game →</button>
+      </div>
+    </div>
+    <div id="game" class="screen">
+      <div class="game-inner">
+        <div class="stage-header">
+          <span class="stage-counter" id="stage-num">1 / 10</span>
+          <span class="stage-title" id="stage-title"></span>
+          <span class="type-badge" id="stage-badge"></span>
+        </div>
+        <div class="q-area" id="q-area"></div>
+        <div class="feedback-box" id="feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextStage()">Next Incident →</button>
+      </div>
+    </div>
+    <div id="results" class="screen">
+      <div class="results-card">
+        <div class="res-grade" id="res-grade">A</div>
+        <div class="res-title" id="res-title">Proficient</div>
+        <div class="res-sub" id="res-sub"></div>
+        <div class="breakdown">
+          <div class="bk"><span class="bk-val" id="rb-score" style="color:var(--gold)">0</span><span class="bk-label">Score</span></div>
+          <div class="bk"><span class="bk-val" id="rb-correct" style="color:var(--sage)">0</span><span class="bk-label">Correct</span></div>
+          <div class="bk"><span class="bk-val" id="rb-wrong" style="color:var(--rose)">0</span><span class="bk-label">Wrong</span></div>
+        </div>
+        <div class="res-learning" id="res-learning"></div>
+        <button class="retry-btn" onclick="restartGame()">↺ Play Again</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+const ALL=[
+  {type:'scenario',title:'The Missing Test Plan',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-2 Clause 6',
+   situation:`Your dev lead says: <b>"We're Agile — we don't need a Test Plan. Let's jump straight to Test Execution."</b><br/><br/>The project goes live in 3 weeks. What is the ISO-correct response?`,
+   choices:[
+     {text:'Agree. Agile teams are exempt from formal Test Planning under ISO 29119.',correct:false},
+     {text:'Disagree. ISO 29119-2 Clause 6 requires Test Planning as a formal activity for any project, regardless of methodology. It defines scope, entry/exit criteria, and risk strategy. It can be lightweight but cannot be skipped.',correct:true},
+     {text:'Partially agree — skip the document but keep activities informal.',correct:false},
+     {text:'Ask the client whether a Test Plan is needed.',correct:false},
+   ],
+   lesson:`<b>Test Planning</b> (Clause 6) is a mandatory Test Activity. It defines test scope, entry/exit criteria, risk-based priorities, and schedule. Without it there is no formal definition of "done". ISO 29119 can be <i>tailored</i> for agile contexts but not omitted entirely.`,
+  },
+  {type:'match',title:'Classify the Hierarchy',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-1 §4.47–4.49',
+   situation:`Match each item to its correct <b>hierarchy level</b>. Remember: Process ⊃ Activities ⊃ Tasks.`,
+   pairs:[
+     {left:'Software Test Process',  right:'Level 1 — Macro (full lifecycle container)'},
+     {left:'Test Execution',         right:'Level 2 — Activity (major phase with defined I/O)'},
+     {left:'Write test case TC-042', right:'Level 3 — Task (atomic, assignable work unit)'},
+     {left:'Test Planning',         right:'Level 2 — Activity (major phase with defined I/O)'},
+     {left:'Log defect report #17',  right:'Level 3 — Task (atomic, assignable work unit)'},
+   ],
+   lesson:`The hierarchy is <b>containment, not sequence</b>. The Test Process is the lifecycle container. Activities are phases within it. Tasks are the granular work items within each Activity — this is where work products are actually created.`,
+  },
+  {type:'fill',title:'Complete the ISO Definition',badge:'Fill Blank',badgeClass:'badge-fill',iso:'ISO/IEC 29119-1 §4.47–4.49',
+   situation:'Complete each sentence with the correct ISO/IEC 29119-1 term:',
+   sentences:[
+     {text:'The [?] is the highest-level concept — the complete testing lifecycle of a project.',answer:'Test Process'},
+     {text:'Within the process, [?] are the major phases, each with defined inputs, outputs, and entry/exit criteria.',answer:'Test Activities'},
+     {text:'The smallest assignable units of work within each phase are called [?].',answer:'Test Tasks'},
+   ],
+   wordBank:['Test Process','Test Activities','Test Tasks','Test Strategy','Test Policy','Test Cases'],
+   lesson:`ISO/IEC 29119-1 three-level hierarchy:<br/><b>Test Process</b> (§4.47) → complete lifecycle container<br/><b>Test Activities</b> (§4.48) → major phases (Planning, Design, Execution…)<br/><b>Test Tasks</b> (§4.49) → granular work items where work products are produced`,
+  },
+  {type:'scenario',title:'Wrong Activity for Defect Logging',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-2 Clause 10',
+   situation:`A junior tester says: <b>"I found a defect during test execution and logged it as a Test Planning output."</b><br/><br/>Which activity should defect logging belong to?`,
+   choices:[
+     {text:'Test Planning — because it was identified during that phase.',correct:false},
+     {text:'Test Execution (Clause 10) — defect logging is a Task within Test Execution. Defects found during execution are recorded and reported as outputs of that activity.',correct:true},
+     {text:'Test Completion — all defects are documented at the end.',correct:false},
+     {text:'Test Design — because designing tests reveals defects.',correct:false},
+   ],
+   lesson:`<b>Test Execution</b> (Clause 10) outputs include: test results, defect reports, and test logs. Logging a defect is a <b>Test Task</b> within Test Execution. Test Planning (Clause 6) outputs: the Test Plan, risk register, and schedule — not defect reports.`,
+  },
+  {type:'sort',title:'Order the Test Activities',badge:'Order',badgeClass:'badge-sort',iso:'ISO/IEC 29119-2 Clauses 6–11',
+   situation:`ISO/IEC 29119-2 defines six main Test Activities. Click them in their correct logical order within the process lifecycle.`,
+   items:[
+     {text:'Test Planning',               order:1},
+     {text:'Test Monitoring & Control',   order:2},
+     {text:'Test Design & Implementation',order:3},
+     {text:'Test Environment Setup',      order:4},
+     {text:'Test Execution',              order:5},
+     {text:'Test Completion',             order:6},
+   ],
+   lesson:`Six activities in ISO/IEC 29119-2:<br/><b>1. Planning</b> (Cl.6) → <b>2. Monitoring & Control</b> (Cl.7, ongoing) → <b>3. Design & Implementation</b> (Cl.9) → <b>4. Environment Setup</b> (Cl.8) → <b>5. Execution</b> (Cl.10) → <b>6. Completion</b> (Cl.11)`,
+  },
+  {type:'scenario',title:'Strategy vs Plan Confusion',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-1 §4.51 & §4.44',
+   situation:`Your PM asks: <b>"The client wants a Test Strategy document. Can you just send them the Test Plan?"</b><br/><br/>What is the ISO-correct explanation?`,
+   choices:[
+     {text:'Yes — they are the same document with different names.',correct:false},
+     {text:'No. A Test Strategy (§4.51) is high-level and org-level — methodology, tools, risk approach. A Test Plan (§4.44) is project-specific: scope, schedule, resources, entry/exit criteria for one project. They are different documents at different levels.',correct:true},
+     {text:'Yes, but rename it with a cover page.',correct:false},
+     {text:'Test Strategy is only for large enterprise projects.',correct:false},
+   ],
+   lesson:`<b>Test Strategy</b> (§4.51): organisation/programme level — methodology, tools, risk approach. Stable across projects.<br/><b>Test Plan</b> (§4.44): project-specific — scope, schedule, resources, entry/exit criteria for one project.<br/><i>Analogy:</i> Strategy = the company's testing doctrine. Plan = the execution plan for this project.`,
+  },
+  {type:'match',title:'Activity → ISO Clause',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-2 Clauses 6–11',
+   situation:`Match each <b>Test Activity</b> to its correct <b>ISO/IEC 29119-2 clause number</b>.`,
+   pairs:[
+     {left:'Test Planning',               right:'Clause 6'},
+     {left:'Test Monitoring & Control',   right:'Clause 7'},
+     {left:'Test Design & Implementation',right:'Clause 9'},
+     {left:'Test Execution',              right:'Clause 10'},
+     {left:'Test Completion',             right:'Clause 11'},
+   ],
+   lesson:`Each Test Activity has a dedicated clause in ISO/IEC 29119-2 with defined inputs, outputs, and tasks. Clause 8 covers Test Environment Setup. Knowing the clause structure lets you find any concept instantly in the standard.`,
+  },
+  {type:'fill',title:'Fix the Misconceptions',badge:'Fill Blank',badgeClass:'badge-fill',iso:'ISO/IEC 29119-1 §4.47',
+   situation:'A colleague sent incorrect notes. Fill in the correct terms to fix each misconception:',
+   sentences:[
+     {text:'Process → Activities → Tasks is a [?] structure — not a time sequence.',answer:'nesting'},
+     {text:'Test Tasks are NOT optional — they are the level at which [?] are created and quality is controlled.',answer:'work products'},
+     {text:'Test Process and Test Activity are NOT synonyms. The Process is the [?] that contains all Activities.',answer:'lifecycle container'},
+   ],
+   wordBank:['nesting','sequential','work products','test cases','lifecycle container','test strategy','optional detail'],
+   lesson:`Three critical corrections:<br/><b>1. Nesting, not sequence</b> — levels represent abstraction, not time order.<br/><b>2. Tasks create work products</b> — test cases, logs, defect reports are all Task-level outputs.<br/><b>3. Process ≠ Activity</b> — the Process is the macro container; Activities are phases within it.`,
+  },
+  {type:'scenario',title:'Exit Criteria Crisis',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-2 Clause 6 & 11',
+   situation:`Your team wants to stop testing. The PM says: <b>"We've run all the test cases, so testing is done."</b><br/><br/>According to ISO/IEC 29119, when is testing actually complete?`,
+   choices:[
+     {text:'Running all planned test cases is the definition of test completion.',correct:false},
+     {text:'Testing is complete when the exit criteria defined in the Test Plan (Clause 6) are satisfied — defect metrics, coverage thresholds, risk resolution. Not just "all cases run".',correct:true},
+     {text:'Testing ends when the budget runs out.',correct:false},
+     {text:'Testing is done when the development team signs off.',correct:false},
+   ],
+   lesson:`ISO/IEC 29119-2 Clause 6 requires defining <b>Test Completion Criteria</b> upfront — defect density thresholds, coverage %, risk coverage, open defect severity. Clause 11 evaluates whether those criteria are met. "All tests run" is one input but rarely sufficient on its own.`,
+  },
+  {type:'match',title:'Misconception → Correction',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-1 §4.47–4.51',
+   situation:`Match each <b>common misconception</b> to its <b>ISO-correct correction</b>.`,
+   pairs:[
+     {left:'"Process = Activity — same thing"',  right:'Process is the container; Activities are phases WITHIN it'},
+     {left:'"The hierarchy is time-ordered"',    right:'It is a nesting (containment) structure, not a sequence'},
+     {left:'"Tasks are just optional detail"',   right:'Tasks are where work products are created (ISO 29119-2)'},
+     {left:'"Test Strategy = Test Plan"',        right:'Strategy is org-level; Plan is project-specific'},
+   ],
+   lesson:`These four misconceptions are the most common barriers to understanding ISO/IEC 29119-1. Each stems from informal industry usage. The standard uses these terms with precise hierarchical meaning that overrides everyday intuition.`,
+  },
+  {type:'sort',title:'Classify by Hierarchy Level',badge:'Order',badgeClass:'badge-sort',iso:'ISO/IEC 29119-1 §4.47–4.49',
+   situation:`Click these items in order from <b>Level 1 (highest)</b> to <b>Level 3 (lowest)</b>. Expected order: Process → Activity → Task`,
+   items:[
+     {text:'Software Test Process',           order:1},
+     {text:'Test Execution',                  order:2},
+     {text:'Run test case TC-007',            order:3},
+     {text:'Test Planning',                  order:2},
+     {text:'Prepare test environment config', order:3},
+     {text:'Test Completion Activity',        order:2},
+   ],
+   lesson:`<b>Level 1 (Process)</b>: The entire testing lifecycle container.<br/><b>Level 2 (Activity)</b>: Major phases — Planning, Design, Execution, Completion. Each has defined inputs and outputs.<br/><b>Level 3 (Task)</b>: Atomic work — "write TC-007", "configure environment", "log defect". Work products are produced here.`,
+  },
+  {type:'scenario',title:'The Rogue Tester',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-2 Clause 9 & 10',
+   situation:`A tester says: <b>"I skipped Test Design — I'm just exploring the app directly. Much faster."</b><br/><br/>What risk does this create from an ISO 29119 perspective?`,
+   choices:[
+     {text:'No risk. Exploratory testing is fully equivalent to ISO-defined Test Design.',correct:false},
+     {text:'This skips Clause 9 (Test Design & Implementation) — no documented test cases, no traceability to requirements, no repeatable procedures. Coverage is unmeasurable and the process cannot be audited.',correct:true},
+     {text:'Minimal risk if the tester is experienced.',correct:false},
+     {text:'Only a risk for safety-critical systems.',correct:false},
+   ],
+   lesson:`ISO/IEC 29119-2 Clause 9 produces: test cases, test procedures, test data, and traceability matrices. Without it: <b>coverage is unverifiable</b>, results are not reproducible, and the process fails audits. Exploratory testing is valuable but should complement — not replace — documented test design.`,
+  },
+];
+
+let G={};
+
+function initGame(){
+  const picked=[...ALL].sort(()=>Math.random()-.5).slice(0,10);
+  G={incidents:picked,idx:0,score:0,correct:0,wrong:0,hp:100,answered:false,
+     fillAnswers:[],fillActiveBlank:0,matchSelected:null,matchDone:[],matchErrors:0,sortOrder:[]};
+  buildDots(); updateHUD(); renderStage();
+}
+
+function updateHUD(){
+  document.getElementById('hud-score').textContent=G.score;
+  document.getElementById('hud-q').textContent=(G.idx+1)+'/'+G.incidents.length;
+  const hp=Math.max(0,G.hp);
+  document.getElementById('hp-fill').style.width=hp+'%';
+  document.getElementById('hp-num').textContent=hp;
+  const hf=document.getElementById('hp-fill');
+  hf.style.background=hp>60?'linear-gradient(90deg,var(--sage),#7aaf90)':hp>30?'linear-gradient(90deg,var(--amber),#e8aa50)':'linear-gradient(90deg,var(--rose),#e07080)';
+  document.getElementById('hp-num').style.color=hp>60?'var(--sage)':hp>30?'var(--amber)':'var(--rose)';
+}
+
+function buildDots(){
+  const el=document.getElementById('prog-dots'); el.innerHTML='';
+  G.incidents.forEach((_,i)=>{
+    const d=document.createElement('div'); d.className='p-dot'+(i===0?' active':''); d.id='dot-'+i; el.appendChild(d);
+  });
+}
+function setDot(i,s){const d=document.getElementById('dot-'+i);if(d)d.className='p-dot '+s;}
+
+function renderStage(){
+  G.answered=false; G.matchSelected=null; G.matchDone=[]; G.matchErrors=0; G.sortOrder=[]; G.fillAnswers=[]; G.fillActiveBlank=0;
+  const inc=G.incidents[G.idx];
+  document.getElementById('stage-num').textContent=(G.idx+1)+' / '+G.incidents.length;
+  document.getElementById('stage-title').textContent=inc.title;
+  const b=document.getElementById('stage-badge'); b.textContent=inc.badge; b.className='type-badge '+inc.badgeClass;
+  document.getElementById('feedback').className='feedback-box'; document.getElementById('feedback').innerHTML='';
+  const nb=document.getElementById('next-btn'); nb.className='next-btn';
+  nb.textContent=G.idx===G.incidents.length-1?'View Results →':'Next Incident →';
+  document.getElementById('q-area').innerHTML='';
+  if(inc.type==='scenario') renderScenario(inc);
+  else if(inc.type==='match') renderMatch(inc);
+  else if(inc.type==='fill') renderFill(inc);
+  else renderSort(inc);
+}
+
+function mkBox(inc){
+  const b=document.createElement('div'); b.className='incident-box';
+  const label=inc.type==='scenario'?'⚡ Incident Report':inc.type==='match'?'🔗 Match Concepts':inc.type==='fill'?'✏️ Fill in the Blank':'📶 Order Items';
+  b.innerHTML=`<div class="incident-label">${label}</div><div class="incident-text">${inc.situation}</div><div class="iso-ref">📎 ${inc.iso}</div>`;
+  return b;
+}
+
+/* SCENARIO */
+function renderScenario(inc){
+  const a=document.getElementById('q-area'); a.appendChild(mkBox(inc));
+  const g=document.createElement('div'); g.className='choices';
+  ['A','B','C','D'].forEach((k,i)=>{
+    const btn=document.createElement('button'); btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-key">${k}</span><span>${inc.choices[i].text}</span>`;
+    btn.onclick=()=>{if(!G.answered)pickScenario(i,inc,g);}; g.appendChild(btn);
+  });
+  a.appendChild(g);
+}
+function pickScenario(i,inc,g){
+  G.answered=true;
+  g.querySelectorAll('.choice-btn').forEach((b,j)=>{
+    b.classList.add('disabled');
+    if(inc.choices[j].correct)b.classList.add('correct');
+    else if(j===i&&!inc.choices[i].correct)b.classList.add('wrong');
+  });
+  scoreIt(inc.choices[i].correct,inc);
+}
+
+/* MATCH */
+function renderMatch(inc){
+  const a=document.getElementById('q-area'); a.appendChild(mkBox(inc));
+  const rights=[...inc.pairs.map(p=>p.right)].sort(()=>Math.random()-.5);
+  const grid=document.createElement('div'); grid.className='match-area';
+  const lc=document.createElement('div'); const rc=document.createElement('div');
+  lc.innerHTML='<div class="match-col-head">Concept</div>';
+  rc.innerHTML='<div class="match-col-head">Definition / Level</div>';
+  inc.pairs.forEach((_,i)=>{
+    const li=document.createElement('div'); li.className='match-item'; li.dataset.side='left'; li.dataset.idx=i; li.textContent=inc.pairs[i].left;
+    li.onclick=()=>matchClick('left',i,inc,rights); lc.appendChild(li);
+  });
+  rights.forEach((r,i)=>{
+    const ri=document.createElement('div'); ri.className='match-item'; ri.dataset.side='right'; ri.dataset.idx=i; ri.textContent=r;
+    ri.onclick=()=>matchClick('right',i,inc,rights); rc.appendChild(ri);
+  });
+  grid.appendChild(lc); grid.appendChild(rc); a.appendChild(grid);
+}
+function matchClick(side,idx,inc,rights){
+  if(G.answered)return;
+  const el=document.querySelector(`.match-item[data-side="${side}"][data-idx="${idx}"]`);
+  if(!el||el.classList.contains('matched-ok'))return;
+  if(!G.matchSelected){
+    document.querySelectorAll('.match-item.selected').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected'); G.matchSelected={side,idx};
+  } else {
+    if(G.matchSelected.side===side){
+      document.querySelectorAll('.match-item.selected').forEach(e=>e.classList.remove('selected'));
+      el.classList.add('selected'); G.matchSelected={side,idx}; return;
+    }
+    const li=side==='right'?G.matchSelected.idx:idx;
+    const ri=side==='right'?idx:G.matchSelected.idx;
+    const lEl=document.querySelector(`.match-item[data-side="left"][data-idx="${li}"]`);
+    const rEl=document.querySelector(`.match-item[data-side="right"][data-idx="${ri}"]`);
+    const ok=inc.pairs[li].right===rights[ri];
+    if(ok){
+      lEl.classList.add('matched-ok'); rEl.classList.add('matched-ok');
+      lEl.classList.remove('selected'); rEl.classList.remove('selected');
+      G.matchDone.push(li);
+      if(G.matchDone.length===inc.pairs.length){G.answered=true;scoreIt(G.matchErrors===0,inc);}
+    } else {
+      lEl.classList.add('matched-fail'); rEl.classList.add('matched-fail');
+      G.matchErrors++;
+      document.querySelector('.game-inner').classList.add('flash-fail');
+      setTimeout(()=>{document.querySelector('.game-inner').classList.remove('flash-fail');lEl.classList.remove('matched-fail','selected');rEl.classList.remove('matched-fail','selected');},500);
+    }
+    G.matchSelected=null;
+  }
+}
+
+/* FILL */
+function renderFill(inc){
+  G.fillAnswers=inc.sentences.map(()=>'');
+  const a=document.getElementById('q-area'); a.appendChild(mkBox(inc));
+  const wb=document.createElement('div'); wb.className='word-bank';
+  wb.innerHTML='<div class="wb-label">Word Bank — click a word, then click a blank</div>';
+  inc.wordBank.forEach(w=>{
+    const c=document.createElement('div'); c.className='word-chip'; c.textContent=w;
+    c.onclick=()=>fillWord(w,inc); wb.appendChild(c);
+  });
+  a.appendChild(wb);
+  inc.sentences.forEach((s,i)=>{
+    const p=document.createElement('div'); p.className='fill-sentence';
+    p.innerHTML=s.text.replace('[?]',`<input class="blank-input${i===0?' active-blank':''}" id="blank-${i}" readonly placeholder="______" onclick="setActiveBlank(${i})"/>`);
+    a.appendChild(p);
+  });
+  const btn=document.createElement('button'); btn.className='submit-btn'; btn.id='fill-submit'; btn.textContent='✔ Check Answers';
+  btn.onclick=()=>checkFill(inc); a.appendChild(btn);
+}
+function setActiveBlank(i){
+  G.fillActiveBlank=i;
+  document.querySelectorAll('.blank-input').forEach((b,j)=>b.classList.toggle('active-blank',j===i));
+}
+function fillWord(word,inc){
+  if(G.answered)return;
+  const inp=document.getElementById('blank-'+G.fillActiveBlank);
+  if(!inp||inp.classList.contains('correct'))return;
+  inp.value=word; G.fillAnswers[G.fillActiveBlank]=word;
+  const next=G.fillAnswers.findIndex((v,j)=>j>G.fillActiveBlank&&v==='');
+  if(next>=0)setActiveBlank(next);
+}
+function checkFill(inc){
+  if(G.answered)return;
+  let ok=true;
+  inc.sentences.forEach((s,i)=>{
+    const inp=document.getElementById('blank-'+i);
+    const c=G.fillAnswers[i]===s.answer;
+    inp.classList.add(c?'correct':'wrong'); if(!c)ok=false;
+  });
+  G.answered=true;
+  document.getElementById('fill-submit').disabled=true;
+  document.querySelectorAll('.word-chip').forEach(c=>c.classList.add('disabled'));
+  scoreIt(ok,inc);
+}
+
+/* SORT */
+function renderSort(inc){
+  G.sortOrder=[];
+  const a=document.getElementById('q-area'); a.appendChild(mkBox(inc));
+  const pool=document.createElement('div'); pool.className='sort-pool';
+  pool.innerHTML='<div class="wb-label">Click items in the correct order ↓</div>';
+  [...inc.items].map((item,i)=>({...item,origIdx:i})).sort(()=>Math.random()-.5).forEach(item=>{
+    const c=document.createElement('div'); c.className='sort-chip'; c.id='sc-'+item.origIdx;
+    c.textContent=item.text; c.onclick=()=>sortClick(item,c,inc); pool.appendChild(c);
+  });
+  a.appendChild(pool);
+  const slots=document.createElement('div'); slots.className='sort-slots';
+  inc.items.forEach((_,i)=>{
+    const s=document.createElement('div'); s.className='sort-slot'; s.id='ss-'+i;
+    s.innerHTML=`<span class="slot-num">${i+1}</span><span class="slot-content" id="sc-lbl-${i}">— select a card —</span>`;
+    slots.appendChild(s);
+  });
+  a.appendChild(slots);
+  const btn=document.createElement('button'); btn.className='submit-btn'; btn.id='sort-submit'; btn.textContent='✔ Confirm Order'; btn.disabled=true;
+  btn.onclick=()=>checkSort(inc); a.appendChild(btn);
+}
+function sortClick(item,chip,inc){
+  if(G.answered||chip.classList.contains('placed'))return;
+  const pos=G.sortOrder.length; G.sortOrder.push({item,pos}); chip.classList.add('placed');
+  const lbl=document.getElementById('sc-lbl-'+pos);
+  if(lbl){lbl.textContent=item.text;lbl.classList.add('filled-text');}
+  const slot=document.getElementById('ss-'+pos); if(slot)slot.classList.add('filled');
+  if(G.sortOrder.length===inc.items.length)document.getElementById('sort-submit').disabled=false;
+}
+function checkSort(inc){
+  if(G.answered)return; G.answered=true; let ok=true;
+  G.sortOrder.forEach((entry,pos)=>{
+    const c=entry.item.order===pos+1;
+    const s=document.getElementById('ss-'+pos); if(s)s.classList.add(c?'correct-slot':'wrong-slot');
+    if(!c)ok=false;
+  });
+  document.getElementById('sort-submit').disabled=true;
+  document.querySelectorAll('.sort-chip').forEach(c=>c.classList.add('disabled'));
+  scoreIt(ok,inc);
+}
+
+/* SCORE */
+function scoreIt(ok,inc){
+  if(ok){G.score+=100;G.correct++;setDot(G.idx,'ok');flash('ok');}
+  else{G.hp=Math.max(0,G.hp-20);G.wrong++;setDot(G.idx,'fail');flash('fail');}
+  updateHUD();
+  const fb=document.getElementById('feedback');
+  fb.className='feedback-box show '+(ok?'ok':'fail');
+  fb.innerHTML=`<div class="fb-header"><span class="fb-icon">${ok?'✅':'❌'}</span><span class="fb-title">${ok?'Correct — Incident resolved':'Incorrect — Review required'}</span></div>
+  <div class="fb-body">${inc.lesson}</div><div class="fb-iso-tag">📎 ${inc.iso}</div>`;
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  document.getElementById('next-btn').className='next-btn show';
+  if(G.idx===G.incidents.length-1)document.getElementById('next-btn').textContent='View Results →';
+}
+function flash(type){
+  const el=document.querySelector('.game-inner');
+  el.classList.add('flash-'+type); setTimeout(()=>el.classList.remove('flash-'+type),400);
+}
+
+/* NAV */
+function nextStage(){
+  G.idx++;
+  if(G.idx>=G.incidents.length){showResults();return;}
+  setDot(G.idx,'active'); updateHUD(); renderStage();
+  document.querySelector('.game-inner').scrollTop=0;
+}
+function showResults(){
+  ss('results');
+  const pct=Math.round((G.correct/G.incidents.length)*100);
+  let grade,title,sub;
+  if(pct>=90){grade='S';title='Outstanding';sub='You are a certified ISO/IEC 29119 Test Manager.';}
+  else if(pct>=75){grade='A';title='Proficient';sub='Strong understanding — minor gaps remain.';}
+  else if(pct>=60){grade='B';title='Competent';sub='Good foundation — review the failed incidents.';}
+  else if(pct>=40){grade='C';title='Developing';sub='Key concepts still unclear — replay recommended.';}
+  else{grade='F';title='Needs Training';sub='Revisit ISO/IEC 29119-1 and retry.';}
+  document.getElementById('res-grade').textContent=grade;
+  document.getElementById('res-grade').className='res-grade grade-'+grade;
+  document.getElementById('res-title').textContent=title; document.getElementById('res-sub').textContent=sub;
+  document.getElementById('rb-score').textContent=G.score;
+  document.getElementById('rb-correct').textContent=G.correct;
+  document.getElementById('rb-wrong').textContent=G.wrong;
+  document.getElementById('res-learning').innerHTML=`<b>Key takeaways:</b><br/>
+  • <b>Process ⊃ Activities ⊃ Tasks</b> is a nesting hierarchy, not a time sequence.<br/>
+  • Six activities: Planning → Monitoring → Design → Env Setup → Execution → Completion.<br/>
+  • <b>Strategy ≠ Plan:</b> Strategy is org-level; Plan is project-specific.<br/>
+  • Tasks are where work products (test cases, defect reports) are created.<br/>
+  • Exit criteria — not "all tests run" — determine when testing is complete.`;
+}
+function ss(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function startGame(){ss('game');initGame();}
+function restartGame(){ss('game');initGame();}
+</script>
+</body>
+</html>
