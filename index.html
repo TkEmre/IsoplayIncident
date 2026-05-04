@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>ISO Incident — Test Manager Simulator</title>
+<title>ISO Incident — Test Manager Simulator · ISO/IEC 29119-1:2022</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
 :root {
@@ -204,11 +204,11 @@ main{flex:1;overflow:hidden;position:relative;}
   <main>
     <div id="intro" class="screen active">
       <div class="intro-card">
-        <div class="intro-eyebrow">ISO/IEC 29119-1 · Educational Game</div>
+        <div class="intro-eyebrow">ISO/IEC 29119-1:2022 · Educational Game</div>
         <div class="intro-title">ISO <em>Incident</em></div>
         <div class="intro-desc">
           You are the <strong>Test Manager</strong>. Real incidents are happening — apply your ISO knowledge to resolve them correctly.<br/><br/>
-          10 incidents across 4 challenge types. Wrong answers cost HP. Every answer teaches.
+          10 incidents across 4 challenge types. All content aligned to <strong>ISO/IEC 29119-1:2022</strong> and ISO/IEC 29119-2:2021. Wrong answers cost HP. Every answer teaches.
         </div>
         <div class="mode-grid">
           <div class="mode-card"><div class="mc-icon">⚡</div><div><div class="mc-name">Scenario</div><div class="mc-desc">Real project crisis. Choose the ISO-correct action.</div></div></div>
@@ -259,8 +259,8 @@ const ALL=[
    ],
    lesson:`<b>Test Planning</b> (Clause 6) is a mandatory Test Activity. It defines test scope, entry/exit criteria, risk-based priorities, and schedule. Without it there is no formal definition of "done". ISO 29119 can be <i>tailored</i> for agile contexts but not omitted entirely.`,
   },
-  {type:'match',title:'Classify the Hierarchy',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-1 §4.47–4.49',
-   situation:`Match each item to its correct <b>hierarchy level</b>. Remember: Process ⊃ Activities ⊃ Tasks.`,
+  {type:'match',title:'Classify the Hierarchy',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-1:2022 Clause 3',
+   situation:`Match each item to its correct <b>hierarchy level</b>. Remember: Test Process ⊃ Test Activities ⊃ Test Tasks.`,
    pairs:[
      {left:'Software Test Process',  right:'Level 1 — Macro (full lifecycle container)'},
      {left:'Test Execution',         right:'Level 2 — Activity (major phase with defined I/O)'},
@@ -268,17 +268,17 @@ const ALL=[
      {left:'Test Planning',         right:'Level 2 — Activity (major phase with defined I/O)'},
      {left:'Log defect report #17',  right:'Level 3 — Task (atomic, assignable work unit)'},
    ],
-   lesson:`The hierarchy is <b>containment, not sequence</b>. The Test Process is the lifecycle container. Activities are phases within it. Tasks are the granular work items within each Activity — this is where work products are actually created.`,
+   lesson:`The hierarchy is <b>containment, not sequence</b>. The Test Process is the lifecycle container (ISO/IEC 29119-1:2022 Clause 3, "test process"). Activities are major phases within it (e.g. "test execution activity"). Tasks are the granular, assignable work items within each Activity — this is where work products are actually created.`,
   },
-  {type:'fill',title:'Complete the ISO Definition',badge:'Fill Blank',badgeClass:'badge-fill',iso:'ISO/IEC 29119-1 §4.47–4.49',
-   situation:'Complete each sentence with the correct ISO/IEC 29119-1 term:',
+  {type:'fill',title:'Complete the ISO Definition',badge:'Fill Blank',badgeClass:'badge-fill',iso:'ISO/IEC 29119-1:2022 Clause 3',
+   situation:'Complete each sentence with the correct ISO/IEC 29119-1:2022 term:',
    sentences:[
      {text:'The [?] is the highest-level concept — the complete testing lifecycle of a project.',answer:'Test Process'},
      {text:'Within the process, [?] are the major phases, each with defined inputs, outputs, and entry/exit criteria.',answer:'Test Activities'},
      {text:'The smallest assignable units of work within each phase are called [?].',answer:'Test Tasks'},
    ],
    wordBank:['Test Process','Test Activities','Test Tasks','Test Strategy','Test Policy','Test Cases'],
-   lesson:`ISO/IEC 29119-1 three-level hierarchy:<br/><b>Test Process</b> (§4.47) → complete lifecycle container<br/><b>Test Activities</b> (§4.48) → major phases (Planning, Design, Execution…)<br/><b>Test Tasks</b> (§4.49) → granular work items where work products are produced`,
+   lesson:`ISO/IEC 29119-1:2022 three-level hierarchy (Clause 3 definitions):<br/><b>Test Process</b> → complete lifecycle container (see "test process" definition)<br/><b>Test Activities</b> → major phases (Planning, Design &amp; Implementation, Execution…)<br/><b>Test Tasks</b> → granular work items where work products are produced`,
   },
   {type:'scenario',title:'Wrong Activity for Defect Logging',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-2 Clause 10',
    situation:`A junior tester says: <b>"I found a defect during test execution and logged it as a Test Planning output."</b><br/><br/>Which activity should defect logging belong to?`,
@@ -290,40 +290,40 @@ const ALL=[
    ],
    lesson:`<b>Test Execution</b> (Clause 10) outputs include: test results, defect reports, and test logs. Logging a defect is a <b>Test Task</b> within Test Execution. Test Planning (Clause 6) outputs: the Test Plan, risk register, and schedule — not defect reports.`,
   },
-  {type:'sort',title:'Order the Test Activities',badge:'Order',badgeClass:'badge-sort',iso:'ISO/IEC 29119-2 Clauses 6–11',
-   situation:`ISO/IEC 29119-2 defines six main Test Activities. Click them in their correct logical order within the process lifecycle.`,
+  {type:'sort',title:'Order the Test Activities',badge:'Order',badgeClass:'badge-sort',iso:'ISO/IEC 29119-2:2021 Clauses 6–11',
+   situation:`ISO/IEC 29119-2 defines six main Test Activities. Click them in their correct logical order within the process lifecycle.<br/><small style="color:var(--ink3)">Note: Test Monitoring &amp; Control (Cl.7) runs <em>concurrently</em> throughout — its position here reflects when it formally begins.</small>`,
    items:[
      {text:'Test Planning',               order:1},
      {text:'Test Monitoring & Control',   order:2},
-     {text:'Test Design & Implementation',order:3},
-     {text:'Test Environment Setup',      order:4},
+     {text:'Test Environment Setup',      order:3},
+     {text:'Test Design & Implementation',order:4},
      {text:'Test Execution',              order:5},
      {text:'Test Completion',             order:6},
    ],
-   lesson:`Six activities in ISO/IEC 29119-2:<br/><b>1. Planning</b> (Cl.6) → <b>2. Monitoring & Control</b> (Cl.7, ongoing) → <b>3. Design & Implementation</b> (Cl.9) → <b>4. Environment Setup</b> (Cl.8) → <b>5. Execution</b> (Cl.10) → <b>6. Completion</b> (Cl.11)`,
+   lesson:`Six activities in ISO/IEC 29119-2:<br/><b>1. Test Planning</b> (Cl.6) → defines scope, resources, schedule, entry/exit criteria<br/><b>2. Test Monitoring &amp; Control</b> (Cl.7) → ongoing throughout the process<br/><b>3. Test Environment Setup</b> (Cl.8) → prepares hardware, software, data<br/><b>4. Test Design &amp; Implementation</b> (Cl.9) → creates test cases, procedures, scripts<br/><b>5. Test Execution</b> (Cl.10) → runs tests, records results, logs defects<br/><b>6. Test Completion</b> (Cl.11) → archives artefacts, evaluates completion conditions, lessons learned`,
   },
-  {type:'scenario',title:'Strategy vs Plan Confusion',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-1 §4.51 & §4.44',
+  {type:'scenario',title:'Strategy vs Plan Confusion',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-1:2022 Clause 3 — "test strategy" & "test plan"',
    situation:`Your PM asks: <b>"The client wants a Test Strategy document. Can you just send them the Test Plan?"</b><br/><br/>What is the ISO-correct explanation?`,
    choices:[
      {text:'Yes — they are the same document with different names.',correct:false},
-     {text:'No. A Test Strategy (§4.51) is high-level and org-level — methodology, tools, risk approach. A Test Plan (§4.44) is project-specific: scope, schedule, resources, entry/exit criteria for one project. They are different documents at different levels.',correct:true},
+     {text:'No. A Test Strategy (ISO/IEC 29119-1:2022 Clause 3) is organisation/programme-level — methodology, tools, risk approach. A Test Plan is project-specific: scope, schedule, resources, entry/exit criteria for one project. They are different documents at different abstraction levels.',correct:true},
      {text:'Yes, but rename it with a cover page.',correct:false},
      {text:'Test Strategy is only for large enterprise projects.',correct:false},
    ],
-   lesson:`<b>Test Strategy</b> (§4.51): organisation/programme level — methodology, tools, risk approach. Stable across projects.<br/><b>Test Plan</b> (§4.44): project-specific — scope, schedule, resources, entry/exit criteria for one project.<br/><i>Analogy:</i> Strategy = the company's testing doctrine. Plan = the execution plan for this project.`,
+   lesson:`<b>Test Strategy</b> (ISO/IEC 29119-1:2022 Clause 3 definition): organisation or programme-level document — methodology, tools, risk approach. Stable across multiple projects.<br/><b>Test Plan</b> (ISO/IEC 29119-3): project-specific — scope, schedule, resources, entry/exit criteria for one project.<br/><i>Analogy:</i> Strategy = the organisation's testing doctrine. Plan = the execution blueprint for this specific project.`,
   },
-  {type:'match',title:'Activity → ISO Clause',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-2 Clauses 6–11',
+  {type:'match',title:'Activity → ISO Clause',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-2:2021 Clauses 6–11',
    situation:`Match each <b>Test Activity</b> to its correct <b>ISO/IEC 29119-2 clause number</b>.`,
    pairs:[
      {left:'Test Planning',               right:'Clause 6'},
      {left:'Test Monitoring & Control',   right:'Clause 7'},
+     {left:'Test Environment Setup',      right:'Clause 8'},
      {left:'Test Design & Implementation',right:'Clause 9'},
      {left:'Test Execution',              right:'Clause 10'},
-     {left:'Test Completion',             right:'Clause 11'},
    ],
-   lesson:`Each Test Activity has a dedicated clause in ISO/IEC 29119-2 with defined inputs, outputs, and tasks. Clause 8 covers Test Environment Setup. Knowing the clause structure lets you find any concept instantly in the standard.`,
+   lesson:`ISO/IEC 29119-2:2021 clause mapping for the five matched activities:<br/><b>Cl.6</b> Test Planning → <b>Cl.7</b> Monitoring &amp; Control → <b>Cl.8</b> Environment Setup → <b>Cl.9</b> Design &amp; Implementation → <b>Cl.10</b> Execution.<br/>Clause 11 covers Test Completion (not shown here). Each clause specifies its own inputs, tasks, and work product outputs.`,
   },
-  {type:'fill',title:'Fix the Misconceptions',badge:'Fill Blank',badgeClass:'badge-fill',iso:'ISO/IEC 29119-1 §4.47',
+  {type:'fill',title:'Fix the Misconceptions',badge:'Fill Blank',badgeClass:'badge-fill',iso:'ISO/IEC 29119-1:2022 Clause 3',
    situation:'A colleague sent incorrect notes. Fill in the correct terms to fix each misconception:',
    sentences:[
      {text:'Process → Activities → Tasks is a [?] structure — not a time sequence.',answer:'nesting'},
@@ -331,19 +331,19 @@ const ALL=[
      {text:'Test Process and Test Activity are NOT synonyms. The Process is the [?] that contains all Activities.',answer:'lifecycle container'},
    ],
    wordBank:['nesting','sequential','work products','test cases','lifecycle container','test strategy','optional detail'],
-   lesson:`Three critical corrections:<br/><b>1. Nesting, not sequence</b> — levels represent abstraction, not time order.<br/><b>2. Tasks create work products</b> — test cases, logs, defect reports are all Task-level outputs.<br/><b>3. Process ≠ Activity</b> — the Process is the macro container; Activities are phases within it.`,
+   lesson:`Three critical corrections per ISO/IEC 29119-1:2022:<br/><b>1. Nesting, not sequence</b> — levels represent abstraction containment, not time order.<br/><b>2. Tasks produce work products</b> — test cases, test logs, defect reports are all Task-level outputs (see ISO/IEC 29119-2 work product tables).<br/><b>3. Process ≠ Activity</b> — the Test Process is the macro-level lifecycle container; Test Activities are the defined phases within it (Clause 3 definitions).`,
   },
-  {type:'scenario',title:'Exit Criteria Crisis',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-2 Clause 6 & 11',
+  {type:'scenario',title:'Test Completion Conditions',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-2:2021 Clause 6 & 11',
    situation:`Your team wants to stop testing. The PM says: <b>"We've run all the test cases, so testing is done."</b><br/><br/>According to ISO/IEC 29119, when is testing actually complete?`,
    choices:[
      {text:'Running all planned test cases is the definition of test completion.',correct:false},
-     {text:'Testing is complete when the exit criteria defined in the Test Plan (Clause 6) are satisfied — defect metrics, coverage thresholds, risk resolution. Not just "all cases run".',correct:true},
+     {text:'Testing is complete when the test completion conditions defined in the Test Plan (Clause 6) are satisfied — defect metrics, coverage thresholds, risk resolution. Not just "all cases run".',correct:true},
      {text:'Testing ends when the budget runs out.',correct:false},
      {text:'Testing is done when the development team signs off.',correct:false},
    ],
-   lesson:`ISO/IEC 29119-2 Clause 6 requires defining <b>Test Completion Criteria</b> upfront — defect density thresholds, coverage %, risk coverage, open defect severity. Clause 11 evaluates whether those criteria are met. "All tests run" is one input but rarely sufficient on its own.`,
+   lesson:`ISO/IEC 29119-2:2021 Clause 6 requires defining <b>test completion conditions</b> (not just "exit criteria") upfront — defect density thresholds, coverage %, risk coverage, open defect severity. Clause 11 (Test Completion Activity) evaluates whether those conditions are met and produces the Test Completion Report. "All test cases run" is one input but is not sufficient on its own.`,
   },
-  {type:'match',title:'Misconception → Correction',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-1 §4.47–4.51',
+  {type:'match',title:'Misconception → Correction',badge:'Match',badgeClass:'badge-match',iso:'ISO/IEC 29119-1:2022 Clause 3',
    situation:`Match each <b>common misconception</b> to its <b>ISO-correct correction</b>.`,
    pairs:[
      {left:'"Process = Activity — same thing"',  right:'Process is the container; Activities are phases WITHIN it'},
@@ -351,9 +351,9 @@ const ALL=[
      {left:'"Tasks are just optional detail"',   right:'Tasks are where work products are created (ISO 29119-2)'},
      {left:'"Test Strategy = Test Plan"',        right:'Strategy is org-level; Plan is project-specific'},
    ],
-   lesson:`These four misconceptions are the most common barriers to understanding ISO/IEC 29119-1. Each stems from informal industry usage. The standard uses these terms with precise hierarchical meaning that overrides everyday intuition.`,
+   lesson:`These four misconceptions are the most common barriers to understanding ISO/IEC 29119-1:2022. Each stems from informal industry usage. The 2022 standard defines all terms precisely in <b>Clause 3</b> (Terms and Definitions), which overrides everyday intuition and any pre-2022 section-number references (the old §4.xx numbering no longer applies).`,
   },
-  {type:'sort',title:'Classify by Hierarchy Level',badge:'Order',badgeClass:'badge-sort',iso:'ISO/IEC 29119-1 §4.47–4.49',
+  {type:'sort',title:'Classify by Hierarchy Level',badge:'Order',badgeClass:'badge-sort',iso:'ISO/IEC 29119-1:2022 Clause 3',
    situation:`Click these items in order from <b>Level 1 (highest)</b> to <b>Level 3 (lowest)</b>. Expected order: Process → Activity → Task`,
    items:[
      {text:'Software Test Process',           order:1},
@@ -363,7 +363,7 @@ const ALL=[
      {text:'Prepare test environment config', order:3},
      {text:'Test Completion Activity',        order:2},
    ],
-   lesson:`<b>Level 1 (Process)</b>: The entire testing lifecycle container.<br/><b>Level 2 (Activity)</b>: Major phases — Planning, Design, Execution, Completion. Each has defined inputs and outputs.<br/><b>Level 3 (Task)</b>: Atomic work — "write TC-007", "configure environment", "log defect". Work products are produced here.`,
+   lesson:`Per ISO/IEC 29119-1:2022 Clause 3 definitions:<br/><b>Level 1 — Test Process</b>: The entire testing lifecycle container for a project or programme.<br/><b>Level 2 — Test Activity</b>: Major named phases — Test Planning, Test Design &amp; Implementation, Test Execution, Test Completion, etc. Each has defined inputs, tasks, and work product outputs.<br/><b>Level 3 — Test Task</b>: Atomic, assignable work — "run TC-007", "configure test environment", "log defect". Work products (test cases, logs, reports) are produced at this level.`,
   },
   {type:'scenario',title:'The Rogue Tester',badge:'Scenario',badgeClass:'badge-scenario',iso:'ISO/IEC 29119-2 Clause 9 & 10',
    situation:`A tester says: <b>"I skipped Test Design — I'm just exploring the app directly. Much faster."</b><br/><br/>What risk does this create from an ISO 29119 perspective?`,
@@ -625,12 +625,12 @@ function showResults(){
   document.getElementById('rb-score').textContent=G.score;
   document.getElementById('rb-correct').textContent=G.correct;
   document.getElementById('rb-wrong').textContent=G.wrong;
-  document.getElementById('res-learning').innerHTML=`<b>Key takeaways:</b><br/>
-  • <b>Process ⊃ Activities ⊃ Tasks</b> is a nesting hierarchy, not a time sequence.<br/>
-  • Six activities: Planning → Monitoring → Design → Env Setup → Execution → Completion.<br/>
-  • <b>Strategy ≠ Plan:</b> Strategy is org-level; Plan is project-specific.<br/>
-  • Tasks are where work products (test cases, defect reports) are created.<br/>
-  • Exit criteria — not "all tests run" — determine when testing is complete.`;
+  document.getElementById('res-learning').innerHTML=`<b>Key takeaways (ISO/IEC 29119-1:2022):</b><br/>
+  • <b>Process ⊃ Activities ⊃ Tasks</b> is a containment/nesting hierarchy, not a time sequence (Clause 3).<br/>
+  • Six activities: Planning (Cl.6) → Monitoring &amp; Control (Cl.7) → Environment Setup (Cl.8) → Design &amp; Implementation (Cl.9) → Execution (Cl.10) → Completion (Cl.11).<br/>
+  • <b>Strategy ≠ Plan:</b> Test Strategy is organisation-level; Test Plan is project-specific.<br/>
+  • Tasks are where work products (test cases, defect reports, test logs) are created (ISO/IEC 29119-2).<br/>
+  • <b>Test completion conditions</b> — not just "all tests run" — determine when testing is complete (Cl.11).`;
 }
 function ss(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
 function startGame(){ss('game');initGame();}
